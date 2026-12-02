@@ -1,223 +1,235 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-  <title>아토 노래 취향 소트</title>
-  <style type="text/css">
-    /* ——— 전체 레이아웃 ——— */
-    body {
-      margin: 0;
-      padding: 1rem;
-      font-family: '돋움', sans-serif;
-      background: #fff;
-      color: #000;
-      text-align: center;
-    }
-    #mainTable {
-      width: 410px;
-      margin: 0 auto;
-      border-collapse: separate;
-      border-spacing: 10px 5px;
-      font-size: 12px;
-      line-height: 1.2;             /* 조금 촘촘하게 */
-      table-layout: fixed;
-    }
-    #battleNumber {
-      padding-bottom: 10px;
-    }
-    /* ——— 버튼 칸 스타일 ——— */
-    #leftField, #rightField {
-      width: 120px;
-      height: 150px;
-      border: 1px solid #000;
-      vertical-align: middle;
-      text-align: center;
-      cursor: pointer;
-      word-wrap: break-word;        /* 긴 제목 줄바꿈 */
-      line-height: 1.2;             /* 줄간격 조정 */
-      padding: 5px;
-    }
-    .middleField {
-      width: 120px;
-      height: 70px;
-      border: 1px solid #000;
-      vertical-align: middle;
-      text-align: center;
-      cursor: pointer;
-      word-wrap: break-word;
-      line-height: 1.2;
-      padding: 5px;
-    }
-    /* ——— 결과 & 복사 ——— */
-    #resultField {
-      width: 410px;
-      margin: 1rem auto;
-      text-align: center;
-      font-size: 12px;
-      line-height: 1.4;
-    }
-    button.copy-btn {
-      margin-top: 0.5rem;
-      padding: 0.4rem 0.8rem;
-      font-size: 12px;
-      background: #4caf50;
-      color: #fff;
-      border: none;
-      border-radius: 3px;
-      cursor: pointer;
-      display: none;               /* 결과 후 토글 */
-    }
-    button.copy-btn:hover {
-      background: #45a049;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>아토 노래 취향 소트</title>
+<style>
+  body {
+    margin: 0; padding: 1rem;
+    font-family: '돋움', Dotum, sans-serif;
+    background: #fff; color: #000; text-align: center;
+  }
+  h1 { font-size: 16px; margin: 10px 0 16px; }
+
+  #mainTable {
+    width: 100%; max-width: 440px; margin: 0 auto;
+    border-collapse: separate; border-spacing: 8px 6px;
+    font-size: 14px; line-height: 1.4; table-layout: fixed;
+  }
+  #battleNumber { padding-bottom: 8px; font-size: 13px; }
+  #bar { width: 60%; height: 8px; margin: 6px auto 0; border: 1px solid #000; background: #fff; }
+  #barFill { height: 100%; width: 0; background: #000; }
+  #leftField, #rightField, .middleField {
+    border: 1px solid #000; background: #fff;
+    vertical-align: middle; text-align: center; cursor: pointer;
+    word-break: keep-all; overflow-wrap: anywhere; padding: 6px;
+  }
+  #leftField, #rightField { height: 170px; width: 40%; font-size: 17px; font-weight: bold; }
+  .middleField { height: 82px; width: 20%; font-size: 13px; }
+  #leftField:hover, #rightField:hover, .middleField:hover { background: #eee; }
+  #leftField:active, #rightField:active, .middleField:active { background: #ddd; }
+
+  #undoBtn {
+    margin-top: 10px; font-family: inherit; font-size: 12px;
+    background: none; border: none; color: #666; text-decoration: underline; cursor: pointer;
+  }
+  #undoBtn:disabled { color: #bbb; text-decoration: none; cursor: default; }
+
+  #resultArea { display: none; margin: 0 auto; max-width: 440px; }
+  #resultArea table { width: 240px; margin: 0 auto; border-collapse: collapse; font-size: 14px; }
+  #resultArea th { background: #000; color: #fff; padding: 3px 6px; font-weight: normal; }
+  #resultArea td { border: 1px solid #000; padding: 4px 8px; }
+  #resultArea td.no { text-align: right; width: 50px; }
+  #resultArea td.name { text-align: left; }
+  .btns { margin-top: 12px; }
+  .btns button {
+    font-family: inherit; font-size: 13px; padding: 5px 12px;
+    background: #fff; border: 1px solid #000; cursor: pointer; margin: 0 3px;
+  }
+  .btns button:hover { background: #eee; }
+  #copyMsg { height: 18px; margin-top: 6px; font-size: 12px; color: #444; }
+
+  #info { margin-top: 24px; font-size: 12px; line-height: 1.5; }
+  #info p { margin: 2px 0; }
+</style>
 </head>
 <body>
 
-  <table id="mainTable">
-    <tr>
-      <td id="battleNumber" colspan="3">&nbsp;</td>
-    </tr>
-    <tr>
-      <td id="leftField" rowspan="2" onclick="if(!finishFlag) sortList(-1);">&nbsp;</td>
-      <td class="middleField" onclick="if(!finishFlag) sortList(0);">둘 다 좋다</td>
-      <td id="rightField" rowspan="2" onclick="if(!finishFlag) sortList(1);">&nbsp;</td>
-    </tr>
-    <tr>
-      <td class="middleField" onclick="if(!finishFlag) sortList(0);">모르겠다</td>
-    </tr>
-  </table>
+  <h1>아토 노래 취향 소트</h1>
 
-  <div id="resultField">
-    <p>밴드 아토 사랑단 상시 모집 중</p>
-    <p>가입 문의 X @E0PAL0</p>
-    <button class="copy-btn" id="copyBtn" onclick="copyResult()">결과 복사하기</button>
+  <div id="battleArea">
+    <table id="mainTable">
+      <tr><td id="battleNumber" colspan="3">&nbsp;<div id="bar"><div id="barFill"></div></div></td></tr>
+      <tr>
+        <td id="leftField" rowspan="2">&nbsp;</td>
+        <td class="middleField" id="bothBtn">둘 다 좋다</td>
+        <td id="rightField" rowspan="2">&nbsp;</td>
+      </tr>
+      <tr>
+        <td class="middleField" id="skipBtn">모르겠다</td>
+      </tr>
+    </table>
+    <button id="undoBtn" type="button">되돌리기</button>
   </div>
 
-  <script type="text/javascript">
-    // — 노래 제목 전부 나열 (33곡) —
-    var namMember = [
-      "낮술",
-      "어깨",
-      "Beyond",
-      "문",
-      "Go round",
-      "돌멩이",
-      "Bring out",
-      "신기루",
-      "Dream",
-      "사랑혁명",
-      "선인장",
-      "Orbit",
-      "오예(미발매곡)",
-      "8분의 6박자(미발매곡)",
-      "거울(미발매곡)",
-      "하얀밤(미발매곡)",
-      "AVIDAL"
-    ];
+  <div id="resultArea">
+    <table id="rankTable"></table>
+    <div class="btns">
+      <button id="copyBtn" type="button">결과 복사하기</button>
+      <button id="restartBtn" type="button">다시 하기</button>
+    </div>
+    <div id="copyMsg"></div>
+  </div>
 
-    // — 내부 변수 —
-    var lstMember = [], parent = [], equal = [], rec = [];
-    var cmp1, cmp2, head1, head2, nrec;
-    var numQuestion, totalSize, finishSize, finishFlag;
+  <div id="info">
+    <p>밴드 아토 사랑단 상시 모집 중</p>
+    <p>가입 문의 X @E0PAL0</p>
+  </div>
 
-    function initList() {
-      lstMember = [namMember.map(function(_, i){ return i; })];
-      parent   = [-1];
-      totalSize = 0;
-      for (var i = 0; i < lstMember.length; i++) {
-        var arr = lstMember[i];
-        if (arr.length >= 2) {
-          var mid = Math.ceil(arr.length / 2);
-          lstMember.push(arr.slice(0, mid)); parent.push(i); totalSize += mid;
-          lstMember.push(arr.slice(mid));    parent.push(i); totalSize += arr.length - mid;
-        }
-      }
-      rec    = Array(namMember.length).fill(0);
-      equal  = Array(namMember.length + 1).fill(-1);
-      cmp1   = lstMember.length - 2;
-      cmp2   = lstMember.length - 1;
-      head1  = head2 = nrec = numQuestion = finishSize = 0;
-      finishFlag = false;
-    }
+<script>
+  var songs = [
+    "낮술", "어깨", "Beyond", "문", "Go round", "돌멩이", "Bring out",
+    "신기루", "Dream", "사랑혁명", "선인장", "Orbit", "오예(미발매곡)",
+    "8분의 6박자(미발매곡)", "거울(미발매곡)", "하얀밤", "아비달",
+    "기억(미발매곡)", "Summer Waves(미발매곡)"
+  ];
 
-    function appendFrom(idx, pos) {
-      rec[nrec++] = lstMember[idx][pos];
-    }
+  var S, history = [], finished = false;
+  function $(id) { return document.getElementById(id); }
 
-    function sortList(flag) {
-      if (flag < 0)      appendFrom(cmp1, head1++);
-      else if (flag > 0) appendFrom(cmp2, head2++);
-      else {
-        appendFrom(cmp1, head1++);
-        equal[ rec[nrec - 1] ] = lstMember[cmp2][head2];
-        appendFrom(cmp2, head2++);
-      }
-      // 남은 처리
-      while (head1 < lstMember[cmp1].length && head2 == lstMember[cmp2].length)
-        appendFrom(cmp1, head1++);
-      while (head2 < lstMember[cmp2].length && head1 == lstMember[cmp1].length)
-        appendFrom(cmp2, head2++);
-      // 병합 완료
-      if (head1 == lstMember[cmp1].length && head2 == lstMember[cmp2].length) {
-        var p = parent[cmp1];
-        lstMember[p] = rec.slice(0, lstMember[cmp1].length + lstMember[cmp2].length);
-        lstMember.pop(); lstMember.pop();
-        parent.pop(); parent.pop();
-        cmp1 -= 2; cmp2 -= 2;
-        head1 = head2 = nrec = 0;
-        rec.fill(0);
-      }
-      finishSize = nrec;
-      if (cmp1 < 0) {
-        showResult();
-        finishFlag = true;
-      } else {
-        showImage();
+  function init() {
+    var lst = [songs.map(function (_, i) { return i; })], parent = [-1], total = 0;
+    for (var i = 0; i < lst.length; i++) {
+      var arr = lst[i];
+      if (arr.length >= 2) {
+        var mid = Math.ceil(arr.length / 2);
+        lst.push(arr.slice(0, mid)); parent.push(i); total += mid;
+        lst.push(arr.slice(mid));    parent.push(i); total += arr.length - mid;
       }
     }
+    S = {
+      lst: lst, parent: parent, total: total,
+      rec: Array(songs.length).fill(0),
+      equal: Array(songs.length + 1).fill(-1),
+      c1: lst.length - 2, c2: lst.length - 1,
+      h1: 0, h2: 0, nrec: 0, q: 0, base: 0
+    };
+    history = []; finished = false;
+    $('battleArea').style.display = '';
+    $('resultArea').style.display = 'none';
+    $('copyMsg').textContent = '';
+    render();
+  }
 
-    function showImage() {
-      document.getElementById('battleNumber').innerHTML =
-        "Battle No." + numQuestion + "<br>" + Math.floor(finishSize * 100 / totalSize) + "% sorted.";
-      numQuestion++;
-      document.getElementById('leftField').textContent =
-        namMember[lstMember[cmp1][head1]];
-      document.getElementById('rightField').textContent =
-        namMember[lstMember[cmp2][head2]];
+  function push(idx, pos) { S.rec[S.nrec++] = S.lst[idx][pos]; }
+
+  function choose(flag) {
+    if (finished) return;
+    history.push(JSON.stringify(S));
+    if (flag < 0) push(S.c1, S.h1++);
+    else if (flag > 0) push(S.c2, S.h2++);
+    else {
+      push(S.c1, S.h1++);
+      S.equal[S.rec[S.nrec - 1]] = S.lst[S.c2][S.h2];
+      push(S.c2, S.h2++);
     }
+    while (S.h1 < S.lst[S.c1].length && S.h2 === S.lst[S.c2].length) push(S.c1, S.h1++);
+    while (S.h2 < S.lst[S.c2].length && S.h1 === S.lst[S.c1].length) push(S.c2, S.h2++);
+    if (S.h1 === S.lst[S.c1].length && S.h2 === S.lst[S.c2].length) {
+      var len = S.lst[S.c1].length + S.lst[S.c2].length;
+      S.lst[S.parent[S.c1]] = S.rec.slice(0, len);
+      S.lst.pop(); S.lst.pop(); S.parent.pop(); S.parent.pop();
+      S.c1 -= 2; S.c2 -= 2;
+      S.h1 = S.h2 = S.nrec = 0;
+      S.rec.fill(0);
+      S.base += len;
+    }
+    S.q++;
+    if (S.c1 < 0) showResult(); else render();
+  }
 
-    function showResult() {
-      var str = '<table style="width:200px;margin:0 auto;border-collapse:collapse;">'
-              + '<tr><td style="background:#000;color:#fff;text-align:center;">순위</td>'
-              + '<td style="background:#000;color:#fff;text-align:center;">이름</td></tr>';
-      var rank = 1, same = 1;
-      for (var i = 0; i < namMember.length; i++) {
-        str += '<tr><td style="border:1px solid #000;text-align:right;padding:2px 5px;">'
-             + rank + '</td><td style="border:1px solid #000;padding:2px 5px;">'
-             + namMember[lstMember[0][i]] + '</td></tr>';
-        if (i < namMember.length - 1) {
-          if (equal[lstMember[0][i]] == lstMember[0][i+1]) same++;
-          else { rank += same; same = 1; }
-        }
+  function undo() {
+    if (!history.length) return;
+    S = JSON.parse(history.pop());
+    finished = false;
+    $('battleArea').style.display = '';
+    $('resultArea').style.display = 'none';
+    render();
+  }
+
+  function render() {
+    var pct = Math.min(100, Math.floor((S.base + S.nrec) * 100 / S.total));
+    $('battleNumber').firstChild.nodeValue = 'Battle No.' + (S.q + 1) + ' / ' + pct + '% sorted.';
+    $('barFill').style.width = pct + '%';
+    $('leftField').textContent = songs[S.lst[S.c1][S.h1]];
+    $('rightField').textContent = songs[S.lst[S.c2][S.h2]];
+    $('undoBtn').disabled = history.length === 0;
+  }
+
+  function getRanking() {
+    var order = S.lst[0], out = [], rank = 1, same = 1;
+    for (var i = 0; i < order.length; i++) {
+      out.push({ rank: rank, name: songs[order[i]] });
+      if (i < order.length - 1) {
+        if (S.equal[order[i]] === order[i + 1]) same++;
+        else { rank += same; same = 1; }
       }
-      str += '</table>';
-      var rf = document.getElementById('resultField');
-      rf.innerHTML = str + '<button class="copy-btn" id="copyBtn" onclick="copyResult()">결과 복사하기</button>';
-      document.getElementById('copyBtn').style.display = 'inline-block';
     }
+    return out;
+  }
 
-    function copyResult() {
-      var txt = document.getElementById('resultField').innerText;
-      navigator.clipboard.writeText(txt)
-        .then(function(){ alert('결과가 복사되었습니다!'); })
-        .catch(function(){ alert('복사에 실패했습니다.'); });
-    }
+  function showResult() {
+    finished = true;
+    var html = '<tr><th>순위</th><th>노래</th></tr>';
+    getRanking().forEach(function (r) {
+      html += '<tr><td class="no">' + r.rank + '</td><td class="name">' + r.name + '</td></tr>';
+    });
+    $('rankTable').innerHTML = html;
+    $('battleArea').style.display = 'none';
+    $('resultArea').style.display = 'block';
+  }
 
-    // 초기화 & 첫 화면
-    initList();
-    showImage();
-  </script>
+  // 복사용: 순위 텍스트만
+  function resultText() {
+    var lines = ['[아토 노래 취향 소트 결과]'];
+    getRanking().forEach(function (r) { lines.push(r.rank + '위 ' + r.name); });
+    return lines.join('\n');
+  }
 
+  function msg(t) {
+    $('copyMsg').textContent = t;
+    setTimeout(function () { $('copyMsg').textContent = ''; }, 2000);
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    msg(ok ? '복사되었습니다.' : '복사에 실패했습니다.');
+  }
+
+  function copyResult() {
+    var text = resultText();
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text)
+        .then(function () { msg('복사되었습니다.'); })
+        .catch(function () { fallbackCopy(text); });
+    } else fallbackCopy(text);
+  }
+
+  $('leftField').onclick = function () { choose(-1); };
+  $('rightField').onclick = function () { choose(1); };
+  $('bothBtn').onclick = function () { choose(0); };
+  $('skipBtn').onclick = function () { choose(0); };
+  $('undoBtn').onclick = undo;
+  $('copyBtn').onclick = copyResult;
+  $('restartBtn').onclick = init;
+
+  init();
+</script>
 </body>
 </html>
