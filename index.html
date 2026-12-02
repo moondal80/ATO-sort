@@ -95,7 +95,7 @@
     "기억(미발매곡)", "Summer Waves(미발매곡)"
   ];
 
-  var S, history = [], finished = false;
+  var S, undoStack = [], finished = false;
   function $(id) { return document.getElementById(id); }
 
   function init() {
@@ -115,7 +115,7 @@
       c1: lst.length - 2, c2: lst.length - 1,
       h1: 0, h2: 0, nrec: 0, q: 0, base: 0
     };
-    history = []; finished = false;
+    undoStack = []; finished = false;
     $('battleArea').style.display = '';
     $('resultArea').style.display = 'none';
     $('copyMsg').textContent = '';
@@ -126,7 +126,7 @@
 
   function choose(flag) {
     if (finished) return;
-    history.push(JSON.stringify(S));
+    undoStack.push(JSON.stringify(S));
     if (flag < 0) push(S.c1, S.h1++);
     else if (flag > 0) push(S.c2, S.h2++);
     else {
@@ -150,8 +150,8 @@
   }
 
   function undo() {
-    if (!history.length) return;
-    S = JSON.parse(history.pop());
+    if (!undoStack.length) return;
+    S = JSON.parse(undoStack.pop());
     finished = false;
     $('battleArea').style.display = '';
     $('resultArea').style.display = 'none';
@@ -164,7 +164,7 @@
     $('barFill').style.width = pct + '%';
     $('leftField').textContent = songs[S.lst[S.c1][S.h1]];
     $('rightField').textContent = songs[S.lst[S.c2][S.h2]];
-    $('undoBtn').disabled = history.length === 0;
+    $('undoBtn').disabled = undoStack.length === 0;
   }
 
   function getRanking() {
